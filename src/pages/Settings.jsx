@@ -92,37 +92,37 @@ export default function Settings() {
       </div>
 
       <div className="settings-grid">
-        <section className="panel" style={{ padding: '17px 18px' }}>
+        <section className="panel settings-panel">
           <div className="panel-heading">
             <div>
               <h2>
-                <UserRound size={13} style={{ verticalAlign: '-2px', marginRight: 6 }} />
+                <UserRound size={13} className="panel-h2-icon" />
                 Account
               </h2>
               <p>Your signed-in identity</p>
             </div>
           </div>
-          <div style={{ marginTop: 14, fontSize: 10, color: '#66726b', lineHeight: 2 }}>
+          <div className="settings-list">
             <div>
-              <b style={{ color: '#37433d' }}>Name:</b> {user?.displayName}
+              <b >Name:</b> {user?.displayName}
             </div>
             <div>
-              <b style={{ color: '#37433d' }}>Username:</b> {user?.username}
+              <b >Username:</b> {user?.username}
             </div>
             <div>
-              <b style={{ color: '#37433d' }}>Role:</b> {user?.role}
+              <b >Role:</b> {user?.role}
             </div>
             <div>
-              <b style={{ color: '#37433d' }}>Session:</b> {user?.demo ? 'Demo mode (offline, sample data)' : 'Live API token (12h expiry)'}
+              <b >Session:</b> {user?.demo ? 'Demo mode (offline, sample data)' : 'Live API token (12h expiry)'}
             </div>
           </div>
         </section>
 
-        <section className="panel" style={{ padding: '17px 18px' }}>
+        <section className="panel settings-panel">
           <div className="panel-heading">
             <div>
               <h2>
-                <Smartphone size={13} style={{ verticalAlign: '-2px', marginRight: 6 }} />
+                <Smartphone size={13} className="panel-h2-icon" />
                 Two-factor authentication (MFA)
               </h2>
               <p>TOTP — works with Google Authenticator, Authy, 1Password…</p>
@@ -134,9 +134,9 @@ export default function Settings() {
               </span>
             )}
           </div>
-          <div style={{ marginTop: 14, fontSize: 10, color: '#66726b' }}>
+          <div className="settings-list">
             {mfaError && (
-              <div className="login-error" role="alert" style={{ marginBottom: 10 }}>
+              <div className="login-error" role="alert" className="mfa-error-gap">
                 {mfaError}
               </div>
             )}
@@ -152,19 +152,19 @@ export default function Settings() {
               <form onSubmit={confirmEnable}>
                 <p style={{ margin: '0 0 8px' }}>Add this key to your authenticator app, then enter the code it shows:</p>
                 <div className="mfa-secret">{setup.secret}</div>
-                <p style={{ margin: '8px 0 10px', wordBreak: 'break-all', fontSize: 9, color: '#98a19c' }}>{setup.otpauthUri}</p>
-                <label style={{ display: 'block', fontWeight: 600 }}>
+                <p className="mfa-uri">{setup.otpauthUri}</p>
+                <label className="mfa-code-label">
                   Code from app
                   <input
                     value={code}
                     onChange={(e) => setCode(e.target.value.replaceAll(/\D/g, '').slice(0, 6))}
                     inputMode="numeric"
                     placeholder="123456"
-                    style={{ display: 'block', width: 140, height: 30, marginTop: 5, border: '1px solid #e5eae6', borderRadius: 6, padding: '0 9px', fontSize: 11 }}
+                    className="mfa-code-input"
                     required
                   />
                 </label>
-                <div style={{ display: 'flex', gap: 8, marginTop: 10 }}>
+                <div className="mfa-actions">
                   <button className="primary-btn" type="submit" disabled={code.length !== 6}>
                     Enable MFA
                   </button>
@@ -177,18 +177,18 @@ export default function Settings() {
             {mfaEnabled === true && (
               <form onSubmit={confirmDisable}>
                 <p style={{ margin: '0 0 8px' }}>MFA is active. Enter a current code to disable it.</p>
-                <label style={{ display: 'block', fontWeight: 600 }}>
+                <label className="mfa-code-label">
                   Code from app
                   <input
                     value={code}
                     onChange={(e) => setCode(e.target.value.replaceAll(/\D/g, '').slice(0, 6))}
                     inputMode="numeric"
                     placeholder="123456"
-                    style={{ display: 'block', width: 140, height: 30, marginTop: 5, border: '1px solid #e5eae6', borderRadius: 6, padding: '0 9px', fontSize: 11 }}
+                    className="mfa-code-input"
                     required
                   />
                 </label>
-                <button className="outline-btn" type="submit" style={{ marginTop: 10 }} disabled={code.length !== 6}>
+                <button className="outline-btn" type="submit" className="mfa-disable-btn" disabled={code.length !== 6}>
                   Disable MFA
                 </button>
               </form>
@@ -197,43 +197,43 @@ export default function Settings() {
           </div>
         </section>
 
-        <section className="panel" style={{ padding: '17px 18px' }}>
+        <section className="panel settings-panel">
           <div className="panel-heading">
             <div>
               <h2>
-                <KeyRound size={13} style={{ verticalAlign: '-2px', marginRight: 6 }} />
+                <KeyRound size={13} className="panel-h2-icon" />
                 Role permissions
               </h2>
               <p>Enforced server-side on every endpoint</p>
             </div>
           </div>
-          <div style={{ marginTop: 14 }}>
+          <div className="settings-roles">
             {ROLE_MATRIX.map((row) => (
-              <div key={row.role} style={{ fontSize: 9, color: '#66726b', padding: '7px 0', borderBottom: '1px solid #f0f2ef' }}>
-                <b style={{ color: '#37433d' }}>{row.role}</b> — {row.scope}
+              <div key={row.role} className="settings-role-row">
+                <b >{row.role}</b> — {row.scope}
               </div>
             ))}
           </div>
         </section>
 
-        <section className="panel" style={{ padding: '17px 18px' }}>
+        <section className="panel settings-panel">
           <div className="panel-heading">
             <div>
               <h2>
-                <ShieldCheck size={13} style={{ verticalAlign: '-2px', marginRight: 6 }} />
+                <ShieldCheck size={13} className="panel-h2-icon" />
                 Data protection (GDPR/FERPA)
               </h2>
               <p>Rights workflows and retention</p>
             </div>
           </div>
-          <div style={{ marginTop: 14, fontSize: 10, color: '#66726b', lineHeight: 2 }}>
+          <div className="settings-list">
             <div>✅ All write operations are recorded in an append-only audit log</div>
             <div>✅ Per-student data export (Students → row action, or family portal)</div>
             <div>✅ Erasure by anonymization (Students → row action, admin only)</div>
             <div>✅ Parent/student portal is scoped to linked records only</div>
             <div>✅ Audit retention purge after the configured window (5 years)</div>
             {user?.role === 'ADMIN' && (
-              <div style={{ marginTop: 10 }}>
+              <div className="mfa-disable-btn">
                 <button className="outline-btn" onClick={purgeAudit}>
                   <Trash2 size={14} /> Run audit retention purge
                 </button>
@@ -242,25 +242,25 @@ export default function Settings() {
           </div>
         </section>
 
-        <section className="panel" style={{ padding: '17px 18px' }}>
+        <section className="panel settings-panel">
           <div className="panel-heading">
             <div>
               <h2>
-                <Database size={13} style={{ verticalAlign: '-2px', marginRight: 6 }} />
+                <Database size={13} className="panel-h2-icon" />
                 Storage
               </h2>
               <p>Where records live</p>
             </div>
           </div>
-          <div style={{ marginTop: 14, fontSize: 10, color: '#66726b', lineHeight: 2 }}>
+          <div className="settings-list">
             <div>
-              <b style={{ color: '#37433d' }}>Dev:</b> H2 in-memory (demo data resets on restart)
+              <b >Dev:</b> H2 in-memory (demo data resets on restart)
             </div>
             <div>
-              <b style={{ color: '#37433d' }}>Prod:</b> PostgreSQL, schema owned by Flyway migrations (<code>ddl-auto: validate</code>)
+              <b >Prod:</b> PostgreSQL, schema owned by Flyway migrations (<code>ddl-auto: validate</code>)
             </div>
             <div>
-              <b style={{ color: '#37433d' }}>Compose:</b> <code>docker compose up</code> starts Postgres + API + web together
+              <b >Compose:</b> <code>docker compose up</code> starts Postgres + API + web together
             </div>
           </div>
         </section>

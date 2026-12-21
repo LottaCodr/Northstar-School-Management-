@@ -331,7 +331,7 @@ export default function Students({ query, notify }) {
             onErase();
           }}
         >
-          <p style={{ fontSize: 10, color: '#8a9590', margin: '0 0 6px' }}>
+          <p className="modal-note">
             Student ID {erasing.studentNumber} · this action is audit-logged and cannot be undone.
           </p>
         </Modal>
@@ -348,7 +348,7 @@ export default function Students({ query, notify }) {
             onDelete();
           }}
         >
-          <p style={{ fontSize: 10, color: '#8a9590', margin: '0 0 6px' }}>
+          <p className="modal-note">
             Student ID {deleting.studentNumber} · {deleting.grade} · {deleting.className}
           </p>
         </Modal>
