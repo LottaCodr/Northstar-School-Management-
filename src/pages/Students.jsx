@@ -23,6 +23,7 @@ function EditStudentModal({ student, onClose, onSubmit }) {
       grade: data.get('grade'),
       className: data.get('className'),
       status: data.get('status'),
+      dateOfBirth: data.get('dob') || null,
     });
   };
   return (
@@ -51,6 +52,10 @@ function EditStudentModal({ student, onClose, onSubmit }) {
           <input name="className" defaultValue={student.className} required />
         </label>
       </div>
+      <label>
+        Date of birth <span className="label-hint">optional — powers the birthday automation</span>
+        <input name="dob" type="date" defaultValue={student.dateOfBirth ?? ''} />
+      </label>
       <label>
         Status
         <select name="status" defaultValue={student.status}>

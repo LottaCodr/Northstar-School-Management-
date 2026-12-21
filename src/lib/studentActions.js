@@ -2,7 +2,7 @@ import { apiFetch } from './api';
 import { mapStudent } from './mock';
 
 /** Builds the API payload from the add/edit form values. */
-export function buildStudentPayload({ name, grade, className, email }, existingCount = 0) {
+export function buildStudentPayload({ name, grade, className, email, dateOfBirth }, existingCount = 0) {
   const parts = name.trim().split(/\s+/);
   const first = parts[0] ?? '';
   const last = parts.slice(1).join(' ') || first;
@@ -14,6 +14,7 @@ export function buildStudentPayload({ name, grade, className, email }, existingC
     email: email?.trim() || `ns-${nextNumber}@northstar.edu`,
     grade,
     className,
+    dateOfBirth: dateOfBirth || null,
   };
 }
 
@@ -32,6 +33,7 @@ export async function updateStudent(id, payload) {
       grade: payload.grade,
       className: payload.className,
       status: payload.status ?? 'ACTIVE',
+      dateOfBirth: payload.dateOfBirth ?? null,
     },
   });
   return mapStudent(saved);

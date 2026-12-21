@@ -64,6 +64,27 @@ export const mockDashboard = {
   publishedAnnouncements: 12,
 };
 
+/** Upcoming birthdays relative to today — same shape as GET /api/v1/birthdays/upcoming. */
+function birthdayEntry(kind, id, name, detail, offset, turningAge) {
+  const iso = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  const next = new Date();
+  next.setDate(next.getDate() + offset);
+  const dob = new Date(next);
+  dob.setFullYear(next.getFullYear() - turningAge);
+  return { kind, id, name, detail, dateOfBirth: iso(dob), nextBirthday: iso(next), turningAge, daysUntil: offset };
+}
+
+export function mockBirthdays() {
+  return [
+    birthdayEntry('STUDENT', 'm-1', 'Olivia Bennett', 'Grade 8 · 8A · Blue', 0, 13),
+    birthdayEntry('STAFF', 's-1', 'Maya Thompson', 'Head of Science', 0, 34),
+    birthdayEntry('STUDENT', 'm-2', 'Ethan Carter', 'Grade 6 · 6B · Green', 1, 12),
+    birthdayEntry('STAFF', 's-2', 'Daniel Reed', 'Mathematics Teacher', 3, 29),
+    birthdayEntry('STUDENT', 'm-3', 'Amara Okafor', 'Grade 9 · 9A · Gold', 5, 15),
+    birthdayEntry('STAFF', 's-3', 'Aisha Bello', 'English Teacher', 7, 31),
+  ];
+}
+
 export const mockEvents = [
   { id: 'e-1', title: 'Winter concert', description: 'Annual winter concert', location: 'Auditorium', startsAt: '2026-12-22T16:00:00Z', endsAt: null, audience: 'ALL' },
   { id: 'e-2', title: 'Grade 8 science fair', description: 'Science fair for Grade 8', location: 'Innovation hall', startsAt: '2026-12-23T10:30:00Z', endsAt: null, audience: 'ALL' },

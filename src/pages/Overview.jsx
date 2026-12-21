@@ -1,13 +1,14 @@
 import { useState } from 'react';
 import {
   Users, GraduationCap, CalendarCheck, CircleDollarSign, Plus, ArrowUpRight,
-  Sparkles, ClipboardCheck, WalletCards, Megaphone, Clock3, ChevronRight,
+  Sparkles, ClipboardCheck, WalletCards, Megaphone, Clock3, ChevronRight, Cake,
 } from 'lucide-react';
 import StatCard from '../components/StatCard';
 import StatusBadge from '../components/StatusBadge';
 import AddStudentModal from '../components/AddStudentModal';
 import { useResource } from '../lib/useResource';
-import { mockDashboard, mockEvents, mockRegister, mapStudent, mockStudents } from '../lib/mock';
+import { apiFetch } from '../lib/api';
+import { mockDashboard, mockEvents, mockRegister, mapStudent, mockStudents, mockBirthdays } from '../lib/mock';
 import { formatMoney, formatDate, titleCase } from '../lib/format';
 import { buildStudentPayload, createLocalStudent, createStudent, studentErrorMessage } from '../lib/studentActions';
 
@@ -27,6 +28,10 @@ export default function Overview({ navigate, notify, user }) {
   const [showAdd, setShowAdd] = useState(false);
   const { data: dashboard, demo } = useResource('/api/v1/dashboard', mockDashboard);
   const { data: events } = useResource('/api/v1/events?upcoming=true', mockEvents);
+  const { data: birthdays, demo: birthdaysDemo, refresh: refreshBirthdays } = useResource(
+    '/api/v1/birthdays/upcoming?days=14',
+    mockBirthdays()
+  );
   const { data: register } = useResource(
     `/api/v1/attendance?date=${new Date().toISOString().slice(0, 10)}`,
     mockRegister(new Date().toISOString().slice(0, 10))
@@ -46,6 +51,20 @@ export default function Overview({ navigate, notify, user }) {
   const greeting = new Date().getHours() < 12 ? 'Good morning' : new Date().getHours() < 17 ? 'Good afternoon' : 'Good evening';
   const firstName = (user?.displayName ?? 'there').split(' ')[0];
   const todayLabel = new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+
+  const runBirthdays = async () => {
+    try {
+      const result = await apiFetch('/api/v1/birthdays/run', { method: 'POST' });
+      notify(
+        result.announcementsCreated > 0
+          ? `🎂 Birthday announcements posted — ${result.studentsCelebrated + result.staffCelebrated} celebrating today`
+          : 'Birthday check complete — already ran today'
+      );
+      refreshBirthdays();
+    } catch (e) {
+      notify(e.network ? 'Demo mode — connect the API to run the automation' : e.message);
+    }
+  };
 
   const onAddStudent = async (values) => {
     const payload = buildStudentPayload(values, students.length);
@@ -240,6 +259,42 @@ export default function Overview({ navigate, notify, user }) {
               <span>{formatMoney(dashboard.outstanding, dashboard.currency)} waiting to be collected</span>
             </div>
             <ChevronRight size={15} />
+          </div>
+        </section>
+
+        <section className="panel birthdays-panel">
+          <div className="panel-heading">
+            <div>
+              <h2>Birthdays</h2>
+              <p>{birthdaysDemo ? 'Sample data — API unreachable' : 'Students & staff, next 14 days'}</p>
+            </div>
+            {user?.role === 'ADMIN' && (
+              <button className="text-button" onClick={runBirthdays} title="Run the daily celebration automation now">
+                <Cake size={14} /> Celebrate
+              </button>
+            )}
+          </div>
+          <div className="events-list">
+            {birthdays.slice(0, 5).map((b) => {
+              const d = new Date(`${b.nextBirthday}T00:00:00`);
+              return (
+                <div className={`event-row ${b.daysUntil === 0 ? 'birthday-today' : ''}`} key={`${b.kind}-${b.id}`}>
+                  <div className={`event-date ${b.daysUntil === 0 ? 'purple' : b.kind === 'STAFF' ? 'green' : 'orange'}`}>
+                    <b>{d.getDate()}</b>
+                    <span>{d.toLocaleDateString('en-GB', { month: 'short' }).toUpperCase()}</span>
+                  </div>
+                  <div className="event-info">
+                    <b>{b.name}</b>
+                    <span>
+                      {b.kind === 'STUDENT' ? 'Student' : 'Staff'} · {b.detail} · turns {b.turningAge}{' '}
+                      {b.daysUntil === 0 ? 'today 🎂' : b.daysUntil === 1 ? 'tomorrow' : `in ${b.daysUntil} days`}
+                    </span>
+                  </div>
+                  {b.daysUntil === 0 && <Cake size={16} className="birthday-cake" />}
+                </div>
+              );
+            })}
+            {birthdays.length === 0 && <p className="welcome-sub">No birthdays in the next 14 days.</p>}
           </div>
         </section>
       </div>
