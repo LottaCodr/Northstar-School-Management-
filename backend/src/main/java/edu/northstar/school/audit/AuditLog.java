@@ -7,7 +7,8 @@ import java.util.UUID;
 /**
  * Append-only audit record. GDPR/FERPA expect the school to know who accessed or
  * changed a student's records; every mutating endpoint writes here.
- * Entries are never updated or deleted by the application.
+ * Entries are never updated; deletion happens only through the retention purge
+ * (DataPrivacyService), which itself writes a new audit entry.
  */
 @Entity
 @Table(name = "audit_log", indexes = {

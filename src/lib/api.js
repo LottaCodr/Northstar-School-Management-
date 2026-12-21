@@ -80,6 +80,10 @@ export async function apiFetch(path, { method = 'GET', body } = {}) {
 
 export async function apiLogin(username, password) {
   const result = await apiFetch('/api/v1/auth/login', { method: 'POST', body: { username, password } });
+  if (result.mfaRequired) {
+    // Password step passed — caller must collect the authenticator code.
+    return { mfaRequired: true, mfaToken: result.mfaToken };
+  }
   return {
     token: result.token,
     username: result.username,
@@ -87,6 +91,30 @@ export async function apiLogin(username, password) {
     role: result.role,
     demo: false,
   };
+}
+
+/** Second login step: exchange the MFA challenge + authenticator code for a session. */
+export async function apiMfaVerify(mfaToken, code) {
+  const result = await apiFetch('/api/v1/auth/mfa/verify', { method: 'POST', body: { mfaToken, code } });
+  return {
+    token: result.token,
+    username: result.username,
+    displayName: result.displayName,
+    role: result.role,
+    demo: false,
+  };
+}
+
+export async function apiMfaSetup() {
+  return apiFetch('/api/v1/auth/mfa/setup', { method: 'POST' });
+}
+
+export async function apiMfaEnable(code) {
+  return apiFetch('/api/v1/auth/mfa/enable', { method: 'POST', body: { code } });
+}
+
+export async function apiMfaDisable(code) {
+  return apiFetch('/api/v1/auth/mfa/disable', { method: 'POST', body: { code } });
 }
 
 /** Offline session used when the API is unreachable — full access against sample data. */

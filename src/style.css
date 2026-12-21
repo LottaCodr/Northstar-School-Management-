@@ -43,3 +43,29 @@
   .settings-grid{grid-template-columns:1fr}
   .demo-banner{top:58px;padding:7px 15px}
 }
+
+/* --- Timetable --- */
+.timetable-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:10px;padding:14px 18px;overflow-x:auto}
+.timetable-day{min-width:130px}
+.timetable-day-head{font:700 9px Manrope,sans-serif;text-transform:uppercase;letter-spacing:.8px;color:#98a19c;padding-bottom:8px;border-bottom:1px solid #f0f2ef;margin-bottom:8px}
+.timetable-slot{position:relative;background:#f4f8f5;border:1px solid #e4ede7;border-radius:8px;padding:8px 9px;margin-bottom:7px;display:flex;flex-direction:column;gap:2px}
+.timetable-slot b{font-size:9.5px;color:#37433d}
+.timetable-slot span{font-size:8.5px;color:#7d8a83}
+.timetable-slot .timetable-teacher{color:#98a19c;font-size:8px}
+.timetable-delete{position:absolute;top:5px;right:5px;width:20px;height:20px;opacity:0;transition:opacity .12s}
+.timetable-slot:hover .timetable-delete{opacity:1}
+.timetable-empty{font-size:9px;color:#c4ccc7;text-align:center;padding:10px 0}
+
+/* --- Family portal --- */
+.portal-children{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px}
+.portal-child{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid #e9ece8;border-radius:12px;padding:10px 14px;cursor:pointer;text-align:left}
+.portal-child.selected{border-color:#62a88a;box-shadow:0 0 0 3px #e4f2eb}
+.portal-child b{display:block;font-size:11px;color:#37433d}
+.portal-child span{font-size:9px;color:#8a9590}
+.portal-student-head{display:flex;align-items:center;gap:12px;margin-bottom:16px}
+
+/* --- MFA --- */
+.mfa-secret{font:700 13px ui-monospace,Menlo,monospace;letter-spacing:2px;background:#f4f8f5;border:1px dashed #cfe0d5;border-radius:8px;padding:10px 12px;color:#37433d;display:inline-block}
+
+@media(max-width:900px){.timetable-grid{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:680px){.timetable-grid{grid-template-columns:repeat(2,1fr)}.portal-student-head{flex-wrap:wrap}}

@@ -15,6 +15,8 @@ public class Guardian {
     @Column(nullable = false, length = 40) private String relationship;     // e.g. "Mother", "Guardian"
     @Column(nullable = false, length = 120) private String email;
     @Column(length = 40) private String phone;
+    /** Login account bound to this guardian (AppUser.username), used by the parent portal. */
+    @Column(length = 64, unique = true) private String username;
     @ElementCollection(fetch = FetchType.EAGER)
     @CollectionTable(name = "guardian_students", joinColumns = @JoinColumn(name = "guardian_id"))
     @Column(name = "student_id")
@@ -37,6 +39,8 @@ public class Guardian {
     public String getRelationship() { return relationship; }
     public String getEmail() { return email; }
     public String getPhone() { return phone; }
+    public String getUsername() { return username; }
+    public void setUsername(String username) { this.username = username; }
     public Set<UUID> getStudentIds() { return studentIds; }
     public Instant getCreatedAt() { return createdAt; }
 }

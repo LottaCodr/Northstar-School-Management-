@@ -17,13 +17,25 @@ public class Payment {
     @Column(nullable = false, precision = 14, scale = 2) private BigDecimal amount;
     @Column(nullable = false, length = 3) private String currency;
     @Enumerated(EnumType.STRING) @Column(nullable = false, length = 16) private PaymentStatus status;
-    @Column(name = "paid_at", nullable = false) private Instant paidAt;
+    /** Reference returned by the payment gateway for online checkouts (null for cash/manual records). */
+    @Column(name = "gateway_reference", unique = true, length = 64) private String gatewayReference;
+    /** Null while a gateway checkout is PENDING; set when the money is confirmed. */
+    @Column(name = "paid_at") private Instant paidAt;
 
     protected Payment() { }
 
     public Payment(UUID studentId, UUID invoiceId, String receiptNumber, String description, BigDecimal amount, String currency, PaymentStatus status) {
         this.studentId = studentId; this.invoiceId = invoiceId; this.receiptNumber = receiptNumber;
-        this.description = description; this.amount = amount; this.currency = currency; this.status = status; this.paidAt = Instant.now();
+        this.description = description; this.amount = amount; this.currency = currency; this.status = status;
+        this.paidAt = status == PaymentStatus.PAID ? Instant.now() : null;
+    }
+
+    /** Marks a gateway payment as confirmed. Idempotent: calling twice is a no-op. */
+    public void markPaid(String gatewayReference) {
+        if (this.status == PaymentStatus.PAID) return;
+        this.status = PaymentStatus.PAID;
+        this.gatewayReference = gatewayReference;
+        this.paidAt = Instant.now();
     }
 
     public UUID getId() { return id; }
@@ -34,6 +46,8 @@ public class Payment {
     public BigDecimal getAmount() { return amount; }
     public String getCurrency() { return currency; }
     public PaymentStatus getStatus() { return status; }
+    public String getGatewayReference() { return gatewayReference; }
+    public void setGatewayReference(String gatewayReference) { this.gatewayReference = gatewayReference; }
     public Instant getPaidAt() { return paidAt; }
 
     public enum PaymentStatus { PAID, PENDING, OVERDUE, REFUNDED }

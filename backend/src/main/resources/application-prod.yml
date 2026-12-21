@@ -1,19 +1,28 @@
-# Production skeleton. Fill in via environment variables / secrets manager.
-# TODO(deployment): migrate to PostgreSQL + Flyway before real student data
-# (tracked as the next infrastructure tranche — H2 is demo-grade storage).
+# Production profile: PostgreSQL + Flyway.
+# Flyway owns the schema (db/migration); Hibernate only validates the mapping.
+# All secrets/config arrive via environment variables — nothing is hardcoded here.
 spring:
+  datasource:
+    url: ${DATABASE_URL}                 # e.g. jdbc:postgresql://db:5432/northstar
+    username: ${DATABASE_USERNAME}
+    password: ${DATABASE_PASSWORD}
+    driver-class-name: org.postgresql.Driver
   jpa:
     hibernate:
-      ddl-auto: update   # TODO: switch to 'validate' once Flyway owns the schema
-  datasource:
-    url: ${DATABASE_URL:jdbc:h2:mem:northstar;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE}
-    username: ${DATABASE_USERNAME:sa}
-    password: ${DATABASE_PASSWORD:}
+      ddl-auto: validate                 # never let Hibernate mutate the production schema
+  flyway:
+    enabled: true
+    fail-on-missing-locations: true
 
 school:
   demo-data:
-    enabled: false
+    enabled: false                       # no demo accounts/records in production
   cors:
     allowed-origin: ${SCHOOL_CORS_ALLOWED_ORIGIN:https://school.example.com}
   security:
-    token-secret: ${NORTHSTAR_TOKEN_SECRET}   # required — no default in prod
+    token-secret: ${NORTHSTAR_TOKEN_SECRET}            # required — no default in prod
+  payments:
+    gateway: ${NORTHSTAR_PAYMENTS_GATEWAY:mock}
+    webhook-secret: ${NORTHSTAR_PAYMENTS_WEBHOOK_SECRET}  # required — no default in prod
+  privacy:
+    retention-years: ${NORTHSTAR_AUDIT_RETENTION_YEARS:5}

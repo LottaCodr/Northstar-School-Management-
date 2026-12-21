@@ -15,7 +15,7 @@ A school-management MVP with a **native JavaFX desktop GUI** and a Java REST API
 - **Primary GUI:** Java 21 + JavaFX controls/charts (native desktop; no HTML or Swing).
 - **Optional browser preview:** React, Vite, JavaScript, Lucide icons, responsive CSS.
 - **Backend:** Java 21, Spring Boot 3.4, Spring MVC, Spring Data JPA, Bean Validation.
-- **Development persistence:** H2. For deployment, replace with PostgreSQL and Flyway-managed migrations.
+- **Development persistence:** H2 (demo seed data). **Production:** PostgreSQL with Flyway-managed migrations (`prod` profile; `docker compose up --build` runs the full stack).
 
 ## Run
 
@@ -68,9 +68,11 @@ This is a **modular monolith**, organized by school domain (`student`, `attendan
 
 **Code-review decision I would defend:** keep the first release a modular monolith instead of splitting student, attendance, and finance into microservices. A school workflow commonly reads and updates these records together; one deployable and one transaction boundary reduce operational burden and avoid distributed consistency problems. Module boundaries still enforce separation without paying for a service mesh prematurely.
 
-## Production hardening before real student data
+## Production hardening status
 
-This is an MVP, not a production-ready student information system. Before production: add authentication and role-based authorization, tenant/school isolation, audit trails, consent/privacy and retention policies, encrypted backups, PostgreSQL migrations, rate limits, observability, and integration/authorization tests. Payment collection here records transactions only; it does not connect to a payment processor. The staff, academic, calendar, announcement, and settings screens are UI foundations rather than complete persisted workflows.
+Delivered: JWT authentication with role-based authorization (ADMIN/TEACHER/FINANCE/PARENT/STUDENT), optional TOTP MFA, append-only audit trail, GDPR export/erasure/retention workflows, parent & student portals with row-level scoping, timetabling with conflict detection, payment-gateway checkout with signed webhooks (mock gateway included), PostgreSQL + Flyway for the `prod` profile, CI with backend/frontend/desktop jobs, and Docker packaging.
+
+Still open before real student data: tenant/school isolation, encrypted backups, rate limits, MFA enforcement policy for privileged roles, observability stack, and a real payment processor adapter (see `docs/PAYMENTS.md`).
 
 ## My role
 

@@ -1,11 +1,13 @@
 import { useMemo, useState } from 'react';
-import { Download, Pencil, Plus, ShieldCheck, Trash2 } from 'lucide-react';
+import { Download, FileJson, Pencil, Plus, ShieldCheck, ShieldOff, Trash2 } from 'lucide-react';
 import Modal from '../components/Modal';
 import AddStudentModal from '../components/AddStudentModal';
 import EmptyState from '../components/EmptyState';
 import { useResource } from '../lib/useResource';
 import { mapStudent, mockStudents } from '../lib/mock';
 import { downloadCsv, toCsv } from '../lib/format';
+import { apiFetch } from '../lib/api';
+import { useAuth } from '../context/AuthContext';
 import {
   buildStudentPayload, createLocalStudent, createStudent, deleteStudent, studentErrorMessage, updateStudent,
 } from '../lib/studentActions';
@@ -71,6 +73,43 @@ export default function Students({ query, notify }) {
   const [showAdd, setShowAdd] = useState(false);
   const [editing, setEditing] = useState(null);
   const [deleting, setDeleting] = useState(null);
+  const [erasing, setErasing] = useState(null);
+  const { user } = useAuth();
+  const isAdmin = user?.role === 'ADMIN';
+
+  const exportStudentData = async (student) => {
+    try {
+      const bundle = await apiFetch(`/api/v1/students/${student.id}/export`);
+      const blob = new Blob([JSON.stringify(bundle, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `northstar-data-export-${student.studentNumber}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      notify(`GDPR export downloaded for ${student.name}`);
+    } catch (e) {
+      notify(e.network ? 'Demo mode — connect the API to export' : e.message);
+    }
+  };
+
+  const onErase = async () => {
+    const target = erasing;
+    try {
+      await apiFetch(`/api/v1/students/${target.id}/erase`, { method: 'POST' });
+      setStudents((rows) =>
+        rows.map((s) =>
+          s.id === target.id
+            ? mapStudent({ ...s, firstName: 'Erased', lastName: 'Student', email: '', status: 'INACTIVE', erasedAt: new Date().toISOString() }, 0)
+            : s
+        )
+      );
+      notify(`${target.name}'s personal data has been anonymized`);
+    } catch (e) {
+      notify(e.network ? 'Demo mode — connect the API to erase records' : e.status === 403 ? 'Only administrators can erase records' : e.message);
+    }
+    setErasing(null);
+  };
 
   const visible = useMemo(
     () =>
@@ -243,12 +282,22 @@ export default function Students({ query, notify }) {
                   </td>
                   <td>
                     <div className="row-actions">
+                      {isAdmin && !s.erasedAt && (
+                        <button className="row-menu" aria-label={`Export data for ${s.name}`} title="GDPR data export" onClick={() => exportStudentData(s)}>
+                          <FileJson size={15} />
+                        </button>
+                      )}
                       <button className="row-menu" aria-label={`Edit ${s.name}`} onClick={() => setEditing(s)}>
                         <Pencil size={15} />
                       </button>
                       <button className="row-menu" aria-label={`Delete ${s.name}`} onClick={() => setDeleting(s)}>
                         <Trash2 size={15} />
                       </button>
+                      {isAdmin && !s.erasedAt && (
+                        <button className="row-menu" aria-label={`Erase personal data for ${s.name}`} title="GDPR erasure (anonymize)" onClick={() => setErasing(s)}>
+                          <ShieldOff size={15} />
+                        </button>
+                      )}
                     </div>
                   </td>
                 </tr>
@@ -270,6 +319,23 @@ export default function Students({ query, notify }) {
 
       {showAdd && <AddStudentModal onClose={() => setShowAdd(false)} onSubmit={onAdd} />}
       {editing && <EditStudentModal student={editing} onClose={() => setEditing(null)} onSubmit={onEdit} />}
+      {erasing && (
+        <Modal
+          icon={ShieldOff}
+          title={`Erase ${erasing.name}'s personal data?`}
+          subtitle="GDPR right to erasure: name, email, and portal login are anonymized. Financial and attendance history is retained (anonymized) as required by law."
+          submitLabel="Erase personal data"
+          onClose={() => setErasing(null)}
+          onSubmit={(e) => {
+            e.preventDefault();
+            onErase();
+          }}
+        >
+          <p style={{ fontSize: 10, color: '#8a9590', margin: '0 0 6px' }}>
+            Student ID {erasing.studentNumber} · this action is audit-logged and cannot be undone.
+          </p>
+        </Modal>
+      )}
       {deleting && (
         <Modal
           icon={Trash2}

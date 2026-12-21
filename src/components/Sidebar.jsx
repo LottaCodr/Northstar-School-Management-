@@ -1,10 +1,11 @@
 import {
   LayoutDashboard, Users, UserRound, BookOpen, ClipboardCheck, WalletCards,
   CalendarDays, Megaphone, Settings, ChevronDown, ChevronRight, CircleHelp, LogOut, X,
+  CalendarRange, HeartHandshake,
 } from 'lucide-react';
 import { initialsOf } from '../lib/format';
 
-const NAV_GROUPS = [
+const STAFF_GROUPS = [
   {
     label: 'Workspace',
     links: [
@@ -12,6 +13,7 @@ const NAV_GROUPS = [
       ['students', 'Students', Users],
       ['staff', 'Staff', UserRound],
       ['academics', 'Academics', BookOpen],
+      ['timetable', 'Timetable', CalendarRange],
     ],
   },
   {
@@ -26,7 +28,18 @@ const NAV_GROUPS = [
   { label: 'More', links: [['settings', 'Settings', Settings]] },
 ];
 
+const PORTAL_GROUPS = [
+  {
+    label: 'Family portal',
+    links: [['portal', 'My students', HeartHandshake]],
+  },
+  { label: 'More', links: [['settings', 'Settings', Settings]] },
+];
+
 export default function Sidebar({ route, navigate, user, onLogout, mobileOpen, onCloseMobile }) {
+  const isPortalRole = user && ['PARENT', 'STUDENT'].includes(user.role) && !user.demo;
+  const groups = isPortalRole ? PORTAL_GROUPS : STAFF_GROUPS;
+
   return (
     <aside className={`sidebar ${mobileOpen ? 'sidebar-open' : ''}`}>
       <div className="brand">
@@ -52,7 +65,7 @@ export default function Sidebar({ route, navigate, user, onLogout, mobileOpen, o
         <ChevronDown size={15} />
       </div>
       <nav>
-        {NAV_GROUPS.map((group) => (
+        {groups.map((group) => (
           <section className="nav-group" key={group.label}>
             <div className="nav-label">{group.label}</div>
             {group.links.map(([key, label, Icon]) => (
