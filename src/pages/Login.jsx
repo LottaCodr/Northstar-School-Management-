@@ -57,7 +57,7 @@ export default function Login() {
             <span />
           </div>
           <div>
-            <strong style={{ font: '800 20px Manrope, sans-serif', letterSpacing: '-1px' }}>northstar</strong>
+            <strong className="login-brand-name">northstar</strong>
           </div>
         </div>
 
@@ -89,8 +89,7 @@ export default function Login() {
               </button>
               <button
                 type="button"
-                className="text-button"
-                style={{ marginTop: 10 }}
+                className="text-button login-back"
                 onClick={() => {
                   setMfaToken(null);
                   setCode('');

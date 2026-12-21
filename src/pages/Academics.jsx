@@ -126,7 +126,7 @@ export default function Academics({ notify, user }) {
                 {classes.map((c) => (
                   <tr key={c.id}>
                     <td>
-                      <b style={{ fontSize: 10, color: '#37433d' }}>{c.name}</b>
+                      <b className="cell-strong">{c.name}</b>
                     </td>
                     <td className="id-cell">{c.gradeLevel}</td>
                     <td className="id-cell">{c.classTeacherId ? 'Assigned' : 'Not assigned'}</td>
@@ -150,7 +150,7 @@ export default function Academics({ notify, user }) {
                   <tr key={s.id}>
                     <td className="id-cell">{s.code}</td>
                     <td>
-                      <b style={{ fontSize: 10, color: '#37433d' }}>{s.title}</b>
+                      <b className="cell-strong">{s.title}</b>
                     </td>
                     <td />
                   </tr>
@@ -172,7 +172,7 @@ export default function Academics({ notify, user }) {
                 {years.map((y) => (
                   <tr key={y.id}>
                     <td>
-                      <b style={{ fontSize: 10, color: '#37433d' }}>{y.name}</b>
+                      <b className="cell-strong">{y.name}</b>
                     </td>
                     <td className="id-cell">{formatDate(y.startDate)}</td>
                     <td className="id-cell">{formatDate(y.endDate)}</td>
@@ -239,8 +239,8 @@ export default function Academics({ notify, user }) {
               <input name="endDate" type="date" required />
             </label>
           </div>
-          <label style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-            <input type="checkbox" name="current" style={{ width: 'auto', height: 'auto', margin: 0 }} /> Mark as the current year
+          <label className="checkbox-row">
+            <input type="checkbox" name="current" /> Mark as the current year
           </label>
         </Modal>
       )}

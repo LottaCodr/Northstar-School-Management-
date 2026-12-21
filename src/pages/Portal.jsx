@@ -113,14 +113,14 @@ export default function Portal({ notify, user }) {
           <div className="portal-student-head">
             <div className="avatar mint">{initialsOf(`${student.firstName} ${student.lastName}`)}</div>
             <div>
-              <b style={{ font: '700 13px Manrope, sans-serif' }}>
+              <b className="portal-student-name">
                 {student.firstName} {student.lastName}
               </b>
-              <div className="welcome-sub" style={{ marginTop: 2 }}>
+              <div className="welcome-sub tight">
                 {student.studentNumber} · {student.grade} · {student.className}
               </div>
             </div>
-            <div className="segmented" style={{ marginLeft: 'auto' }}>
+            <div className="segmented ml-auto">
               {TABS.map((t) => (
                 <button key={t} className={tab === t ? 'selected' : ''} onClick={() => setTab(t)}>
                   {t}
@@ -218,7 +218,7 @@ export default function Portal({ notify, user }) {
                           {g.score} / {g.maxScore}
                         </td>
                         <td>
-                          <b style={{ color: g.percent >= 50 ? '#2e7d5b' : '#b3564a' }}>{g.percent != null ? `${g.percent}%` : '—'}</b>
+                          <b className={g.percent >= 50 ? 'grade-pass' : 'grade-fail'}>{g.percent != null ? `${g.percent}%` : '—'}</b>
                         </td>
                       </tr>
                     ))}

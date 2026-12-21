@@ -14,7 +14,7 @@ export default function Sparkline({ type }) {
       <polyline
         points={points}
         fill="none"
-        stroke={type === 'fees' ? '#87a9eb' : '#70c5a3'}
+        stroke={type === 'fees' ? '#7b96e6' : '#55b98d'}
         strokeWidth="2"
         strokeLinecap="round"
         strokeLinejoin="round"

@@ -107,7 +107,7 @@ export default function Finance({ notify, user }) {
           <h1>Finance overview</h1>
           <p className="welcome-sub">Invoices, collections, and balances — every record audit-logged.</p>
         </div>
-        <div style={{ display: 'flex', gap: 8 }}>
+        <div className="toolbar-row">
           <button className="outline-btn" onClick={() => setModal('invoice')} disabled={!canEdit} title={canEdit ? '' : 'Finance/admin only'}>
             <Plus size={14} /> New invoice
           </button>
@@ -210,7 +210,7 @@ export default function Finance({ notify, user }) {
                   <tr key={p.id}>
                     <td className="id-cell">{p.receiptNumber}</td>
                     <td>
-                      <b style={{ fontSize: 10, color: '#37433d' }}>{p.studentName ?? studentName(p.studentId)}</b>
+                      <b className="cell-strong">{p.studentName ?? studentName(p.studentId)}</b>
                     </td>
                     <td className="id-cell">{p.description}</td>
                     <td className="id-cell">{formatMoney(p.amount, p.currency)}</td>

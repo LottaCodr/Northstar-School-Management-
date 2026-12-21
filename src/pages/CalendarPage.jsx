@@ -67,7 +67,7 @@ export default function CalendarPage({ notify, user }) {
         </div>
         <div className="mini-stat">
           <span>Next event</span>
-          <b style={{ fontSize: 14 }}>{upcoming[0] ? upcoming[0].title : '—'}</b>
+          <b className="event-feature">{upcoming[0] ? upcoming[0].title : '—'}</b>
           <small>{upcoming[0] ? formatDate(upcoming[0].startsAt) : 'Nothing scheduled'}</small>
         </div>
       </div>

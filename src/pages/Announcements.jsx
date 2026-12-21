@@ -103,7 +103,7 @@ export default function Announcements({ notify, user }) {
                   <td>
                     <div className="grade-cell">
                       <b>{a.title}</b>
-                      <span style={{ whiteSpace: 'normal' }}>{a.body.length > 80 ? `${a.body.slice(0, 80)}…` : a.body}</span>
+                      <span className="wrap-text">{a.body.length > 80 ? `${a.body.slice(0, 80)}…` : a.body}</span>
                     </div>
                   </td>
                   <td className="id-cell">{titleCase(a.audience)}</td>
