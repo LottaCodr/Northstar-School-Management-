@@ -1,12 +1,17 @@
 server:
   port: 8080
+  shutdown: graceful
+  error:
+    include-stacktrace: never
+    include-message: never
+
 spring:
   application:
     name: northstar-school-api
   datasource:
     url: jdbc:h2:mem:northstar;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE
     username: sa
-    password:
+    password: ${H2_PASSWORD:}
     driver-class-name: org.h2.Driver
   jpa:
     hibernate:
@@ -17,10 +22,31 @@ spring:
         format_sql: true
   h2:
     console:
-      enabled: true
+      enabled: false          # enable only via the dev profile — never in production
       path: /h2-console
+  web:
+    resources:
+      add-mappings: true
+
 management:
   endpoints:
     web:
       exposure:
         include: health,info
+  endpoint:
+    health:
+      show-details: when-authorized
+
+school:
+  cors:
+    allowed-origin: ${SCHOOL_CORS_ALLOWED_ORIGIN:http://localhost:5173}
+  security:
+    # Dev default only. ALWAYS override with NORTHSTAR_TOKEN_SECRET in shared environments.
+    token-secret: ${NORTHSTAR_TOKEN_SECRET:dev-only-insecure-secret-change-me}
+    token-ttl-minutes: ${NORTHSTAR_TOKEN_TTL_MINUTES:720}
+  demo-data:
+    enabled: ${NORTHSTAR_DEMO_DATA:true}
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html

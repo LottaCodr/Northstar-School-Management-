@@ -10,4 +10,5 @@ public interface AttendanceRepository extends JpaRepository<AttendanceRecord,UUI
     List<AttendanceRecord> findByDateOrderByMarkedAtDesc(LocalDate date);
     Optional<AttendanceRecord> findByStudentIdAndDate(UUID studentId,LocalDate date);
     long countByDateAndStatus(LocalDate date,AttendanceRecord.AttendanceStatus status);
+    List<AttendanceRecord> findByStudentIdAndDateBetweenOrderByDateDesc(UUID studentId,LocalDate from,LocalDate to);
 }

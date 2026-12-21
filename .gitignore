@@ -1,0 +1,45 @@
+# ---- Node / Vite ----
+node_modules/
+dist/
+dist-ssr/
+*.local
+
+# ---- Java / Maven ----
+target/
+*.class
+*.jar
+!.mvn/wrapper/maven-wrapper.jar
+
+# ---- IDE ----
+.idea/
+*.iml
+.vscode/
+.settings/
+.classpath
+.project
+
+# ---- OS ----
+.DS_Store
+Thumbs.db
+
+# ---- Logs & runtime ----
+*.log
+logs/
+
+# ---- Local env & secrets (never commit real secrets) ----
+.env
+.env.*
+!.env.example
+application-local.yml
+application-local.properties
+
+# ---- H2 file databases (dev uses in-memory) ----
+*.mv.db
+*.trace.db
+
+# ---- App-generated exports ----
+northstar-students.csv
+
+# ---- Test/coverage ----
+coverage/
+*.lcov

@@ -1,0 +1,19 @@
+# Production skeleton. Fill in via environment variables / secrets manager.
+# TODO(deployment): migrate to PostgreSQL + Flyway before real student data
+# (tracked as the next infrastructure tranche — H2 is demo-grade storage).
+spring:
+  jpa:
+    hibernate:
+      ddl-auto: update   # TODO: switch to 'validate' once Flyway owns the schema
+  datasource:
+    url: ${DATABASE_URL:jdbc:h2:mem:northstar;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE}
+    username: ${DATABASE_USERNAME:sa}
+    password: ${DATABASE_PASSWORD:}
+
+school:
+  demo-data:
+    enabled: false
+  cors:
+    allowed-origin: ${SCHOOL_CORS_ALLOWED_ORIGIN:https://school.example.com}
+  security:
+    token-secret: ${NORTHSTAR_TOKEN_SECRET}   # required — no default in prod

@@ -1,0 +1,15 @@
+# Local development conveniences. Activated with: --spring.profiles.active=dev
+# NEVER activate this profile in a shared or production environment:
+# it opens the H2 SQL console (permitted without authentication) and seeds demo users.
+spring:
+  h2:
+    console:
+      enabled: true
+
+school:
+  demo-data:
+    enabled: true
+
+logging:
+  level:
+    edu.northstar.school: DEBUG
