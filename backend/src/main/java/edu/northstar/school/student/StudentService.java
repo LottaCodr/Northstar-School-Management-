@@ -31,14 +31,16 @@ public class StudentService {
 
     public StudentDtos.Response create(StudentDtos.CreateRequest r) {
         if (repository.existsByStudentNumber(r.studentNumber())) throw new ConflictException("Student number already exists");
-        Student saved = repository.save(new Student(r.studentNumber(), r.firstName(), r.lastName(), r.email(), r.grade(), r.className()));
+        Student student = new Student(r.studentNumber(), r.firstName(), r.lastName(), r.email(), r.grade(), r.className());
+        student.setDateOfBirth(r.dateOfBirth());
+        Student saved = repository.save(student);
         audit.record("CREATE", "Student", saved.getId().toString(), "Enrolled " + saved.getStudentNumber() + " (" + saved.getFirstName() + " " + saved.getLastName() + ")");
         return StudentDtos.Response.from(saved);
     }
 
     public StudentDtos.Response update(UUID id, StudentDtos.UpdateRequest r) {
         Student s = repository.findById(id).orElseThrow(() -> new NotFoundException("Student not found"));
-        s.update(r.firstName(), r.lastName(), r.email(), r.grade(), r.className(), r.status() == null ? s.getStatus() : r.status());
+        s.update(r.firstName(), r.lastName(), r.email(), r.grade(), r.className(), r.status() == null ? s.getStatus() : r.status(), r.dateOfBirth());
         audit.record("UPDATE", "Student", id.toString(), "Updated " + s.getStudentNumber());
         return StudentDtos.Response.from(s);
     }

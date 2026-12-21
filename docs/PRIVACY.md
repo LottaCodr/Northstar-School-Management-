@@ -21,8 +21,8 @@ not policy PDFs. This document describes what the system implements and how to o
 | Erasure | `POST /api/v1/students/{id}/erase` | ADMIN |
 | Retention purge (audit) | `POST /api/v1/audit/purge` | ADMIN |
 
-**Erasure is anonymization, not deletion.** Name, email, and portal login are replaced
-with placeholders and the record is marked `erasedAt`. Financial and attendance history
+**Erasure is anonymization, not deletion.** Name, email, date of birth, and portal login are
+replaced with placeholders (or cleared) and the record is marked `erasedAt`. Financial and attendance history
 is retained under the opaque student id and student number, because schools have legal
 obligations (tax, safeguarding, enrolment audits) that override erasure for those
 records. The erasure itself is written to the audit log.

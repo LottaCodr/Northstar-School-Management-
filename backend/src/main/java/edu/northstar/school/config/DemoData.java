@@ -52,17 +52,31 @@ public class DemoData {
             if (students.count() > 0) return;
 
             // ---- Students ----
+            // Birthdays are relative to today so the celebration automation always has demo data.
             var olivia = students.save(new Student("NS-2401", "Olivia", "Bennett", "olivia.bennett@northstar.edu", "Grade 8", "8A · Blue"));
+            olivia.setDateOfBirth(LocalDate.now().minusYears(13));          // birthday today
             var ethan = students.save(new Student("NS-2402", "Ethan", "Carter", "ethan.carter@northstar.edu", "Grade 6", "6B · Green"));
+            ethan.setDateOfBirth(LocalDate.now().plusDays(1).minusYears(12)); // tomorrow
             var amara = students.save(new Student("NS-2403", "Amara", "Okafor", "amara.okafor@northstar.edu", "Grade 9", "9A · Gold"));
+            amara.setDateOfBirth(LocalDate.now().plusDays(5).minusYears(15));
             var noah = students.save(new Student("NS-2404", "Noah", "Williams", "noah.williams@northstar.edu", "Grade 7", "7C · Blue"));
+            noah.setDateOfBirth(LocalDate.now().plusDays(9).minusYears(13));
             var mia = students.save(new Student("NS-2405", "Mia", "Chen", "mia.chen@northstar.edu", "Grade 5", "5A · Green"));
+            students.save(olivia); students.save(ethan); students.save(amara); students.save(noah);
 
             // ---- Staff ----
             var maya = staff.save(new StaffMember("ST-010", "Maya", "Thompson", "maya.thompson@northstar.edu", "Head of Science", "Science", LocalDate.now().minusYears(4)));
-            staff.save(new StaffMember("ST-011", "Daniel", "Reed", "daniel.reed@northstar.edu", "Mathematics Teacher", "Mathematics", LocalDate.now().minusYears(2)));
-            staff.save(new StaffMember("ST-012", "Aisha", "Bello", "aisha.bello@northstar.edu", "English Teacher", "Languages", LocalDate.now().minusYears(1)));
-            staff.save(new StaffMember("ST-013", "Sofia", "Patel", "sofia.patel@northstar.edu", "School Counselor", "Wellbeing", LocalDate.now().minusYears(3)));
+            maya.setDateOfBirth(LocalDate.now().minusYears(34));            // birthday today
+            var daniel = new StaffMember("ST-011", "Daniel", "Reed", "daniel.reed@northstar.edu", "Mathematics Teacher", "Mathematics", LocalDate.now().minusYears(2));
+            daniel.setDateOfBirth(LocalDate.now().plusDays(3).minusYears(29));
+            staff.save(daniel);
+            var aisha = new StaffMember("ST-012", "Aisha", "Bello", "aisha.bello@northstar.edu", "English Teacher", "Languages", LocalDate.now().minusYears(1));
+            aisha.setDateOfBirth(LocalDate.now().plusDays(7).minusYears(31));
+            staff.save(aisha);
+            var sofia = new StaffMember("ST-013", "Sofia", "Patel", "sofia.patel@northstar.edu", "School Counselor", "Wellbeing", LocalDate.now().minusYears(3));
+            sofia.setDateOfBirth(LocalDate.now().plusDays(12).minusYears(27));
+            staff.save(sofia);
+            staff.save(maya);
 
             // ---- Guardians ----
             var grace = guardians.save(new Guardian("Grace Bennett", "Mother", "grace.bennett@example.com", "+234 800 000 0001"));

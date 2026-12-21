@@ -16,6 +16,8 @@ public class StaffMember {
     @Column(nullable = false, length = 80) private String title;          // e.g. "Mathematics Teacher"
     @Column(length = 80) private String department;                        // e.g. "Science"
     @Column(name = "hired_on") private LocalDate hiredOn;
+    /** Optional PII — drives the birthday automation. */
+    @Column(name = "date_of_birth") private LocalDate dateOfBirth;
     @Enumerated(EnumType.STRING) @Column(nullable = false, length = 16) private StaffStatus status;
     @Column(name = "created_at", nullable = false, updatable = false) private Instant createdAt;
 
@@ -32,6 +34,10 @@ public class StaffMember {
         this.title = title; this.department = department; this.status = status;
     }
 
+    public void update(String firstName, String lastName, String email, String title, String department, StaffStatus status, LocalDate dateOfBirth) {
+        update(firstName, lastName, email, title, department, status); this.dateOfBirth = dateOfBirth;
+    }
+
     public UUID getId() { return id; }
     public String getStaffNumber() { return staffNumber; }
     public String getFirstName() { return firstName; }
@@ -40,6 +46,8 @@ public class StaffMember {
     public String getTitle() { return title; }
     public String getDepartment() { return department; }
     public LocalDate getHiredOn() { return hiredOn; }
+    public LocalDate getDateOfBirth() { return dateOfBirth; }
+    public void setDateOfBirth(LocalDate dateOfBirth) { this.dateOfBirth = dateOfBirth; }
     public StaffStatus getStatus() { return status; }
     public Instant getCreatedAt() { return createdAt; }
 

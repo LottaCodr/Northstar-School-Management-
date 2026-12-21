@@ -55,6 +55,11 @@ school:
     webhook-secret: ${NORTHSTAR_PAYMENTS_WEBHOOK_SECRET:dev-only-webhook-secret-change-me}
   privacy:
     retention-years: ${NORTHSTAR_AUDIT_RETENTION_YEARS:5}   # GDPR/FERPA audit-log retention window
+  birthdays:
+    # Daily celebration automation (students + staff → announcements).
+    scheduler:
+      enabled: ${NORTHSTAR_BIRTHDAYS_SCHEDULER:true}
+    cron: ${NORTHSTAR_BIRTHDAYS_CRON:0 0 6 * * *}
 
 springdoc:
   swagger-ui:

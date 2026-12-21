@@ -8,4 +8,6 @@ public interface StaffRepository extends JpaRepository<StaffMember, UUID> {
     boolean existsByStaffNumber(String staffNumber);
     long countByStatus(StaffMember.StaffStatus status);
     List<StaffMember> findByLastNameContainingIgnoreCaseOrFirstNameContainingIgnoreCase(String last, String first);
+    /** Birthday automation candidates. */
+    List<StaffMember> findByStatus(StaffMember.StaffStatus status);
 }

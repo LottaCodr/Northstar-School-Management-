@@ -20,6 +20,7 @@ function AddStaffModal({ onClose, onSubmit }) {
       title: data.get('title').trim(),
       department: data.get('department').trim(),
       hiredOn: data.get('hiredOn') || null,
+      dateOfBirth: data.get('dob') || null,
     });
   };
   return (
@@ -44,6 +45,10 @@ function AddStaffModal({ onClose, onSubmit }) {
           <input name="hiredOn" type="date" />
         </label>
       </div>
+      <label>
+        Date of birth <span className="label-hint">optional — powers the birthday automation</span>
+        <input name="dob" type="date" />
+      </label>
       <label>
         Email address
         <input name="email" type="email" placeholder="staff@northstar.edu" required />

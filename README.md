@@ -55,6 +55,7 @@ The API listens on port 8080. H2 console: `http://localhost:8080/h2-console` (JD
 - `GET /api/v1/attendance/summary?date=2026-12-21`
 - `POST /api/v1/attendance?date=2026-12-21`
 - `GET /api/v1/payments` · `POST /api/v1/payments`
+- `GET /api/v1/birthdays/upcoming?days=14` (staff roles) · `POST /api/v1/birthdays/run` (admin)
 
 Example student create:
 

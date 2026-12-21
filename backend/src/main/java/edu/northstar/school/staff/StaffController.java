@@ -6,6 +6,7 @@ import edu.northstar.school.shared.NotFoundException;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Past;
 import jakarta.validation.constraints.Size;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -34,6 +35,7 @@ public class StaffController {
                                @NotBlank @Size(max = 80) String title,
                                @Size(max = 80) String department,
                                LocalDate hiredOn,
+                               @Past LocalDate dateOfBirth,
                                StaffMember.StaffStatus status) { }
 
     @GetMapping
@@ -54,7 +56,9 @@ public class StaffController {
     @PreAuthorize("hasRole('ADMIN')")
     public StaffMember create(@Valid @RequestBody StaffRequest r) {
         if (repository.existsByStaffNumber(r.staffNumber())) throw new ConflictException("Staff number already exists");
-        StaffMember saved = repository.save(new StaffMember(r.staffNumber(), r.firstName(), r.lastName(), r.email(), r.title(), r.department(), r.hiredOn()));
+        StaffMember member = new StaffMember(r.staffNumber(), r.firstName(), r.lastName(), r.email(), r.title(), r.department(), r.hiredOn());
+        member.setDateOfBirth(r.dateOfBirth());
+        StaffMember saved = repository.save(member);
         audit.record("CREATE", "StaffMember", saved.getId().toString(), "Staff " + saved.getStaffNumber() + " added");
         return saved;
     }
@@ -64,7 +68,7 @@ public class StaffController {
     public StaffMember update(@PathVariable UUID id, @Valid @RequestBody StaffRequest r) {
         StaffMember member = repository.findById(id).orElseThrow(() -> new NotFoundException("Staff member not found"));
         member.update(r.firstName(), r.lastName(), r.email(), r.title(), r.department(),
-                r.status() == null ? member.getStatus() : r.status());
+                r.status() == null ? member.getStatus() : r.status(), r.dateOfBirth());
         audit.record("UPDATE", "StaffMember", id.toString(), "Staff " + member.getStaffNumber() + " updated");
         return member;
     }

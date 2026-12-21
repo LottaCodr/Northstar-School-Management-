@@ -13,6 +13,7 @@ export default function AddStudentModal({ onClose, onSubmit }) {
       grade: data.get('grade'),
       className: data.get('class'),
       email: data.get('email').trim(),
+      dateOfBirth: data.get('dob') || null,
     });
   };
 
@@ -43,6 +44,10 @@ export default function AddStudentModal({ onClose, onSubmit }) {
       <label>
         Email address
         <input name="email" type="email" placeholder="student@northstar.edu" />
+      </label>
+      <label>
+        Date of birth <span className="label-hint">optional — powers the birthday automation</span>
+        <input name="dob" type="date" />
       </label>
     </Modal>
   );
