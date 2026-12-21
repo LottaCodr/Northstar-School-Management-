@@ -11,23 +11,29 @@ import Overview from './pages/Overview';
 import Students from './pages/Students';
 import Staff from './pages/Staff';
 import Academics from './pages/Academics';
+import Timetable from './pages/Timetable';
 import Attendance from './pages/Attendance';
 import Finance from './pages/Finance';
 import CalendarPage from './pages/CalendarPage';
 import Announcements from './pages/Announcements';
 import Settings from './pages/Settings';
+import Portal from './pages/Portal';
 
 const PAGES = {
-  overview: { title: 'Overview', Component: null }, // handled specially (needs user)
+  overview: { title: 'Overview', Component: null }, // handled specially (needs navigate+user)
   students: { title: 'Students', Component: Students },
   staff: { title: 'Staff', Component: Staff },
   academics: { title: 'Academics', Component: Academics },
+  timetable: { title: 'Timetable', Component: Timetable },
   attendance: { title: 'Attendance', Component: Attendance },
   finance: { title: 'Fees & finance', Component: Finance },
   calendar: { title: 'Calendar', Component: CalendarPage },
   announcements: { title: 'Announcements', Component: Announcements },
   settings: { title: 'Settings', Component: Settings },
+  portal: { title: 'Family portal', Component: Portal },
 };
+
+const PORTAL_ALLOWED = ['portal', 'settings'];
 
 function parseRoute() {
   const key = window.location.hash.replace(/^#\/?/, '').toLowerCase();
@@ -57,20 +63,24 @@ function AuthenticatedApp() {
 
   useEffect(() => onApiModeChange(setApiOffline), []);
 
-  const page = PAGES[route];
+  // Portal roles (parent/student) only see the family portal and settings.
+  const isPortalRole = ['PARENT', 'STUDENT'].includes(user?.role) && !user?.demo;
+  const effectiveRoute = isPortalRole && !PORTAL_ALLOWED.includes(route) ? 'portal' : route;
+
+  const page = PAGES[effectiveRoute];
   const PageComponent = page.Component;
 
   return (
     <div className="app-shell">
-      <Sidebar route={route} navigate={navigate} user={user} onLogout={logout} mobileOpen={mobile} onCloseMobile={() => setMobile(false)} />
+      <Sidebar route={effectiveRoute} navigate={navigate} user={user} onLogout={logout} mobileOpen={mobile} onCloseMobile={() => setMobile(false)} />
       {mobile && <div className="scrim" onClick={() => setMobile(false)} />}
       <main className="main-area">
         <Topbar title={page.title} query={query} onQuery={setQuery} onOpenMobile={() => setMobile(true)} user={user} />
         <DemoBanner visible={apiOffline || user?.demo} />
         <div className="content">
-          {route === 'overview' ? (
+          {effectiveRoute === 'overview' ? (
             <Overview navigate={navigate} notify={notify} user={user} />
-          ) : route === 'settings' ? (
+          ) : effectiveRoute === 'settings' ? (
             <Settings />
           ) : (
             <PageComponent query={query} notify={notify} user={user} />

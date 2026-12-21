@@ -44,6 +44,33 @@ public class TokenService {
 
     public record AuthenticatedUser(String username, String displayName, String role) { }
 
+    /** Short-lived pre-auth token issued after a correct password when MFA is enabled. */
+    public String issueMfaChallenge(AppUser user) {
+        long now = Instant.now().getEpochSecond();
+        Map<String, Object> payload = new LinkedHashMap<>();
+        payload.put("sub", user.getUsername());
+        payload.put("purpose", "mfa");
+        payload.put("iat", now);
+        payload.put("exp", now + 300); // 5 minutes to enter the authenticator code
+        return encode(payload);
+    }
+
+    /** Validates an MFA challenge token; returns the username it was issued for. */
+    public Optional<String> verifyMfaChallenge(String token) {
+        try {
+            String[] parts = token.split("\\.");
+            if (parts.length != 3) return Optional.empty();
+            String signingInput = parts[0] + "." + parts[1];
+            if (!MessageDigest.isEqual(sign(signingInput), Base64.getUrlDecoder().decode(parts[2]))) return Optional.empty();
+            JsonNode claims = mapper.readTree(Base64.getUrlDecoder().decode(parts[1]));
+            if (!"mfa".equals(claims.path("purpose").asText(null))) return Optional.empty();
+            if (claims.path("exp").asLong(0) < Instant.now().getEpochSecond()) return Optional.empty();
+            return Optional.ofNullable(claims.path("sub").asText(null));
+        } catch (Exception e) {
+            return Optional.empty();
+        }
+    }
+
     public String issue(AppUser user) {
         long now = Instant.now().getEpochSecond();
         Map<String, Object> payload = new LinkedHashMap<>();
@@ -52,6 +79,10 @@ public class TokenService {
         payload.put("role", user.getRole().name());
         payload.put("iat", now);
         payload.put("exp", now + ttlSeconds);
+        return encode(payload);
+    }
+
+    private String encode(Map<String, Object> payload) {
         try {
             String body = base64Url(mapper.writeValueAsBytes(payload));
             String signingInput = HEADER + "." + body;
@@ -70,6 +101,8 @@ public class TokenService {
             byte[] actual = Base64.getUrlDecoder().decode(parts[2]);
             if (!MessageDigest.isEqual(expected, actual)) return Optional.empty();
             JsonNode claims = mapper.readTree(Base64.getUrlDecoder().decode(parts[1]));
+            // MFA challenge tokens are not bearer tokens — they only prove the password step.
+            if (claims.path("purpose").asText(null) != null) return Optional.empty();
             long exp = claims.path("exp").asLong(0);
             if (exp < Instant.now().getEpochSecond()) return Optional.empty();
             String sub = claims.path("sub").asText(null);

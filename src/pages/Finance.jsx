@@ -10,12 +10,13 @@ import { formatDate, formatMoney, titleCase } from '../lib/format';
 
 export default function Finance({ notify, user }) {
   const { data: dashboard } = useResource('/api/v1/dashboard', mockDashboard);
-  const { data: invoices, setData: setInvoices, demo } = useResource('/api/v1/invoices?page=0&size=100', mockInvoices, {
+  const { data: invoices, setData: setInvoices, demo, refresh: refreshInvoices } = useResource('/api/v1/invoices?page=0&size=100', mockInvoices, {
     map: (d) => d.content ?? d,
   });
-  const { data: payments, setData: setPayments } = useResource('/api/v1/payments?page=0&size=100', mockPayments, {
+  const { data: payments, setData: setPayments, refresh: refreshPayments } = useResource('/api/v1/payments?page=0&size=100', mockPayments, {
     map: (d) => d.content ?? d,
   });
+  const [payingId, setPayingId] = useState(null);
   const { data: students } = useResource('/api/v1/students?page=0&size=100', mockStudents, {
     map: (d) => (d.content ?? d),
   });
@@ -30,6 +31,22 @@ export default function Finance({ notify, user }) {
 
   const nextInvoiceNumber = `INV-${1000 + invoices.length + 1}`;
   const nextReceiptNumber = `NS-RCPT-${String(payments.length + 1).padStart(4, '0')}`;
+
+  const payOnline = async (invoice) => {
+    setPayingId(invoice.id);
+    try {
+      const session = await apiFetch('/api/v1/payments/checkout', { method: 'POST', body: { invoiceId: invoice.id } });
+      // Mock gateway: hosted checkout + provider webhook are simulated server-side.
+      const payment = await apiFetch('/api/v1/payments/mock/complete', { method: 'POST', body: { reference: session.reference } });
+      notify(`Online payment confirmed — receipt ${payment.receiptNumber}`);
+      refreshInvoices();
+      refreshPayments();
+    } catch (err) {
+      notify(err.network ? 'Demo mode — connect the API to run online checkout' : err.message);
+    } finally {
+      setPayingId(null);
+    }
+  };
 
   const onCreateInvoice = async (e) => {
     e.preventDefault();
@@ -145,6 +162,7 @@ export default function Finance({ notify, user }) {
                   <th>PAID</th>
                   <th>DUE</th>
                   <th>STATUS</th>
+                  <th></th>
                 </tr>
               </thead>
               <tbody>
@@ -162,6 +180,13 @@ export default function Finance({ notify, user }) {
                     <td className="id-cell">{formatDate(inv.dueDate)}</td>
                     <td>
                       <StatusBadge status={titleCase(inv.status)} />
+                    </td>
+                    <td>
+                      {canEdit && ['ISSUED', 'PARTIALLY_PAID'].includes(inv.status) && (
+                        <button className="text-button" disabled={payingId === inv.id} onClick={() => payOnline(inv)}>
+                          <WalletCards size={13} /> {payingId === inv.id ? 'Processing…' : 'Pay online'}
+                        </button>
+                      )}
                     </td>
                   </tr>
                 ))}

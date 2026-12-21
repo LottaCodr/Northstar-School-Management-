@@ -9,6 +9,7 @@ import edu.northstar.school.guardian.*;
 import edu.northstar.school.security.*;
 import edu.northstar.school.staff.*;
 import edu.northstar.school.student.*;
+import edu.northstar.school.timetable.*;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.context.annotation.Bean;
@@ -37,6 +38,7 @@ public class DemoData {
                            SchoolClassRepository classes, EnrollmentRepository enrollments,
                            AssessmentRepository assessments, ScoreRepository scores,
                            AnnouncementRepository announcements, SchoolEventRepository events,
+                           TimetableRepository timetable,
                            AppUserRepository users, PasswordEncoder passwords) {
         return args -> {
             // ---- Login users (dev credentials; see CONTRIBUTING.md) ----
@@ -45,6 +47,7 @@ public class DemoData {
                 users.save(new AppUser("teacher", passwords.encode("teacher123"), "Dr. Maya Thompson", AppUser.UserRole.TEACHER));
                 users.save(new AppUser("finance", passwords.encode("finance123"), "Daniel Reed", AppUser.UserRole.FINANCE));
                 users.save(new AppUser("parent", passwords.encode("parent123"), "Grace Bennett", AppUser.UserRole.PARENT));
+                users.save(new AppUser("student", passwords.encode("student123"), "Olivia Bennett", AppUser.UserRole.STUDENT));
             }
             if (students.count() > 0) return;
 
@@ -63,6 +66,7 @@ public class DemoData {
 
             // ---- Guardians ----
             var grace = guardians.save(new Guardian("Grace Bennett", "Mother", "grace.bennett@example.com", "+234 800 000 0001"));
+            grace.setUsername("parent");            // binds the "parent" login to this guardian (parent portal)
             grace.getStudentIds().add(olivia.getId());
             guardians.save(grace);   // re-save: entities are detached after save() outside a transaction
             var david = guardians.save(new Guardian("David Carter", "Father", "david.carter@example.com", "+234 800 000 0002"));
@@ -78,6 +82,18 @@ public class DemoData {
             var class9a = classes.save(new SchoolClass("9A · Gold", "Grade 9", null));
             enrollments.save(new Enrollment(olivia.getId(), class8a.getId(), year.getId()));
             enrollments.save(new Enrollment(amara.getId(), class9a.getId(), year.getId()));
+
+            // Bind the "student" login to Olivia's record (student portal)
+            olivia.setUsername("student");
+            students.save(olivia);   // re-save after mutation (detached outside a transaction)
+
+            // ---- Timetable (class 8A · Blue, Mon–Fri) ----
+            timetable.save(new TimetableEntry(class8a.getId(), math.getId(), maya.getId(), 1, java.time.LocalTime.of(8, 0), java.time.LocalTime.of(9, 30), "Room 4"));
+            timetable.save(new TimetableEntry(class8a.getId(), eng.getId(), null, 1, java.time.LocalTime.of(9, 45), java.time.LocalTime.of(11, 15), "Room 2"));
+            timetable.save(new TimetableEntry(class8a.getId(), bio.getId(), maya.getId(), 2, java.time.LocalTime.of(8, 0), java.time.LocalTime.of(9, 30), "Lab 1"));
+            timetable.save(new TimetableEntry(class8a.getId(), math.getId(), maya.getId(), 3, java.time.LocalTime.of(10, 0), java.time.LocalTime.of(11, 30), "Room 4"));
+            timetable.save(new TimetableEntry(class8a.getId(), eng.getId(), null, 4, java.time.LocalTime.of(8, 0), java.time.LocalTime.of(9, 30), "Room 2"));
+            timetable.save(new TimetableEntry(class8a.getId(), bio.getId(), maya.getId(), 5, java.time.LocalTime.of(9, 45), java.time.LocalTime.of(11, 15), "Lab 1"));
 
             // ---- Attendance (today) ----
             LocalDate today = LocalDate.now();

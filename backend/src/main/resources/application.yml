@@ -20,6 +20,9 @@ spring:
     properties:
       hibernate:
         format_sql: true
+  flyway:
+    enabled: false            # migrations own the schema only in the prod profile (PostgreSQL);
+                              # dev/test keep H2 with Hibernate-managed DDL
   h2:
     console:
       enabled: false          # enable only via the dev profile — never in production
@@ -46,6 +49,12 @@ school:
     token-ttl-minutes: ${NORTHSTAR_TOKEN_TTL_MINUTES:720}
   demo-data:
     enabled: ${NORTHSTAR_DEMO_DATA:true}
+  payments:
+    gateway: ${NORTHSTAR_PAYMENTS_GATEWAY:mock}        # mock | (future) paystack, stripe…
+    # Dev default only — ALWAYS override with NORTHSTAR_PAYMENTS_WEBHOOK_SECRET in shared environments.
+    webhook-secret: ${NORTHSTAR_PAYMENTS_WEBHOOK_SECRET:dev-only-webhook-secret-change-me}
+  privacy:
+    retention-years: ${NORTHSTAR_AUDIT_RETENTION_YEARS:5}   # GDPR/FERPA audit-log retention window
 
 springdoc:
   swagger-ui:

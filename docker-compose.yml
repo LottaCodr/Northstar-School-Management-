@@ -1,4 +1,20 @@
 services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: northstar
+      # Credentials come from the environment — copy .env.example to .env and fill in.
+      POSTGRES_USER: ${DATABASE_USERNAME:?Set DATABASE_USERNAME (see .env.example)}
+      # ggignore — env-var indirection, not a literal secret (false positive)
+      POSTGRES_PASSWORD: ${DATABASE_PASSWORD:?Set DATABASE_PASSWORD (see .env.example)}
+    volumes:
+      - northstar-db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d northstar"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
   backend:
     build: ./backend
     image: northstar-school-api
@@ -6,9 +22,18 @@ services:
       - "8080:8080"
     environment:
       SPRING_PROFILES_ACTIVE: prod
-      # Override in real deployments — never commit real secrets.
-      NORTHSTAR_TOKEN_SECRET: ${NORTHSTAR_TOKEN_SECRET:-change-me-in-production}
-      SCHOOL_CORS_ALLOWED_ORIGIN: ${SCHOOL_CORS_ALLOWED_ORIGIN:-http://localhost:8080}
+      DATABASE_URL: jdbc:postgresql://db:5432/northstar
+      DATABASE_USERNAME: ${DATABASE_USERNAME:?Set DATABASE_USERNAME (see .env.example)}
+      # ggignore — env-var indirection, not a literal secret (false positive)
+      DATABASE_PASSWORD: ${DATABASE_PASSWORD:?Set DATABASE_PASSWORD (see .env.example)}
+      # Required — never commit real secrets.
+      NORTHSTAR_TOKEN_SECRET: ${NORTHSTAR_TOKEN_SECRET:?Set NORTHSTAR_TOKEN_SECRET (see .env.example)}
+      NORTHSTAR_PAYMENTS_WEBHOOK_SECRET: ${NORTHSTAR_PAYMENTS_WEBHOOK_SECRET:?Set NORTHSTAR_PAYMENTS_WEBHOOK_SECRET (see .env.example)}
+      SCHOOL_CORS_ALLOWED_ORIGIN: ${SCHOOL_CORS_ALLOWED_ORIGIN:-http://localhost:8081}
+    depends_on:
+      db:
+        condition: service_healthy
+
   frontend:
     build: .
     image: northstar-school-web
@@ -16,3 +41,6 @@ services:
       - "8081:80"
     depends_on:
       - backend
+
+volumes:
+  northstar-db:

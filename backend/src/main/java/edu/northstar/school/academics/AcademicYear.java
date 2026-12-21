@@ -11,7 +11,7 @@ public class AcademicYear {
     @Column(nullable = false, unique = true, length = 32) private String name;   // e.g. "2026–27"
     @Column(name = "start_date", nullable = false) private LocalDate startDate;
     @Column(name = "end_date", nullable = false) private LocalDate endDate;
-    @Column(nullable = false) private boolean current;
+    @Column(name = "is_current", nullable = false) private boolean current;   // "current" is a SQL keyword — explicit column name keeps PostgreSQL happy
 
     protected AcademicYear() { }
 

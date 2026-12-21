@@ -335,3 +335,23 @@ guidance treats an unscanned dependency tree as a security exposure.
 - Spring Boot production hardening: codefarm.in "Production Hardening", safeguard.sh
   "Spring Boot Security Best Practices 2026" and "H2 console in production", learnhubly.com
   Spring Boot security checklist.
+
+---
+
+## Follow-up tranche (implemented after the critical fixes)
+
+The "future work" items called out during the critical-fix round have since been delivered:
+
+| Gap (as originally logged) | Resolution |
+| --- | --- |
+| PostgreSQL + Flyway before real data | `prod` profile runs PostgreSQL with Flyway-owned schema (`db/migration/V1__init.sql`) and `ddl-auto: validate`; `docker-compose.yml` boots db+api+web. Dev/test stay on H2 by design. |
+| Parent portal | `/api/v1/portal/**` — parents see only linked children (attendance, grades, fees); guardian↔login binding via `Guardian.username`. |
+| Student portal | Same portal surface, `Student.username` binding; student accounts see only their own record. |
+| Timetabling | `timetable_entries` + `/api/v1/timetable`: weekly periods per class with class/teacher overlap rejection (409), admin-managed. |
+| Payment gateway | `PaymentGateway` abstraction + mock gateway; signed webhooks (HMAC), idempotent reconciliation, parent-scoped checkout. See `docs/PAYMENTS.md`. |
+| Retention/erasure (GDPR) | `GET /students/{id}/export` (admin or linked parent), `POST /students/{id}/erase` (anonymization), `POST /audit/purge` (retention window, self-auditing). See `docs/PRIVACY.md`. |
+| MFA for admins | TOTP (RFC 6238, JDK crypto): setup/enable/disable + two-step login with 5-minute challenge tokens. Available to all roles; recommended for ADMIN/FINANCE. |
+
+Remaining, deliberately deferred: tenant/school isolation, rate limiting, scheduled
+nightly retention purge (manual admin trigger today), MFA *enforcement* policy,
+observability stack, and a production payment-provider adapter.

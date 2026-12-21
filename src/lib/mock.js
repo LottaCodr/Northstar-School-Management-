@@ -92,6 +92,50 @@ export const mockClasses = [
   { id: 'c-3', name: '6B · Green', gradeLevel: 'Grade 6', classTeacherId: null },
 ];
 
+export const mockTimetable = [
+  { id: 't-1', classId: 'c-1', subjectId: 'sub-1', teacherId: 's-1', dayOfWeek: 1, startTime: '08:00', endTime: '09:30', room: 'Room 4' },
+  { id: 't-2', classId: 'c-1', subjectId: 'sub-3', teacherId: null, dayOfWeek: 1, startTime: '09:45', endTime: '11:15', room: 'Room 2' },
+  { id: 't-3', classId: 'c-1', subjectId: 'sub-2', teacherId: 's-1', dayOfWeek: 2, startTime: '08:00', endTime: '09:30', room: 'Lab 1' },
+  { id: 't-4', classId: 'c-1', subjectId: 'sub-1', teacherId: 's-1', dayOfWeek: 3, startTime: '10:00', endTime: '11:30', room: 'Room 4' },
+  { id: 't-5', classId: 'c-1', subjectId: 'sub-3', teacherId: null, dayOfWeek: 4, startTime: '08:00', endTime: '09:30', room: 'Room 2' },
+  { id: 't-6', classId: 'c-1', subjectId: 'sub-2', teacherId: 's-1', dayOfWeek: 5, startTime: '09:45', endTime: '11:15', room: 'Lab 1' },
+];
+
+/** Demo parent (Grace) sees Olivia; demo student sees their own record. */
+export function mockPortalMe(role) {
+  return { role, students: role === 'STUDENT' || role === 'PARENT' ? [mockStudents[0]] : [] };
+}
+
+export function mockPortalAttendance() {
+  return {
+    present: 54,
+    absent: 2,
+    late: 3,
+    excused: 1,
+    recent: [
+      { id: 'pa-1', studentId: 'm-1', date: '2026-12-21', status: 'PRESENT', markedAt: '2026-12-21T08:02:00Z', note: null },
+      { id: 'pa-2', studentId: 'm-1', date: '2026-12-18', status: 'LATE', markedAt: '2026-12-18T08:21:00Z', note: 'Arrived 08:21' },
+      { id: 'pa-3', studentId: 'm-1', date: '2026-12-17', status: 'PRESENT', markedAt: '2026-12-17T08:01:00Z', note: null },
+    ],
+  };
+}
+
+export function mockPortalGrades() {
+  return [
+    { assessment: 'Algebra mid-term', subject: 'Mathematics', term: 'Term 1', assessmentDate: '2026-12-11', score: 88, maxScore: 100, percent: 88.0 },
+    { assessment: 'Geometry quiz', subject: 'Mathematics', term: 'Term 1', assessmentDate: '2026-12-04', score: 39, maxScore: 50, percent: 78.0 },
+  ];
+}
+
+export function mockPortalFinance() {
+  return {
+    invoices: mockInvoices.filter((i) => i.studentId === 'm-1'),
+    payments: mockPayments.filter((p) => p.studentId === 'm-1'),
+    outstanding: 0,
+    totalPaid: 125000,
+  };
+}
+
 /** Maps an API student record to the view model used by the directory. */
 export function mapStudent(s, i = 0) {
   return {

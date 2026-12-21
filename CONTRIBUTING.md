@@ -18,7 +18,21 @@ npm install && npm run dev
 ```
 
 Demo logins (dev seed data only): `admin`/`admin123`, `teacher`/`teacher123`,
-`finance`/`finance123`.
+`finance`/`finance123`, `parent`/`parent123` (family portal, linked to student NS-2401),
+`student`/`student123` (family portal, own record only).
+
+## Production-style stack (PostgreSQL + Flyway)
+
+```bash
+cp .env.example .env         # fill in credentials (git-ignored, never committed)
+docker compose up --build    # Postgres 16 + API (prod profile) + web on :8081
+```
+
+The `prod` profile requires `DATABASE_URL`, `DATABASE_USERNAME`, `DATABASE_PASSWORD`,
+`NORTHSTAR_TOKEN_SECRET`, `NORTHSTAR_PAYMENTS_WEBHOOK_SECRET`. Flyway owns the schema
+(`backend/src/main/resources/db/migration`); Hibernate runs `ddl-auto: validate`.
+Dev/test stay on H2 with Hibernate DDL — add a migration AND keep entities in sync when
+the schema changes.
 
 ## Rules
 
@@ -27,5 +41,3 @@ Demo logins (dev seed data only): `admin`/`admin123`, `teacher`/`teacher123`,
 - Never commit secrets. `application-local.yml`, `.env*` are git-ignored.
 - Run `npm run lint && npm test -- --run && npm run build` and `mvn -B verify`
   (in `backend/`) before opening a PR. CI enforces all three jobs.
-- Database schema is currently managed by Hibernate (`ddl-auto: update`) while the data
-  layer uses H2 demo data. PostgreSQL + Flyway is a planned migration (see README).
